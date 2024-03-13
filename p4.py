@@ -45,7 +45,17 @@ class Hashtable:
         Raises:
             Exception: If the hashtable is full and cannot accommodate more items.
         """
+        index = self.hash(key)
+        while self.table[index] is not None:
+            if self.table[index][0] == key:
+                self.table[index] = (key, value)
+                return
+            index = (index + 1) % self.capacity
+            if index == self.hash(key):
+                raise Exception("Hashtable is full.")
 
+        self.table[index] = (key, value)
+        self.size += 1
 
     def get(self, key):
         """Retrieve the value associated with a given key.
@@ -56,7 +66,14 @@ class Hashtable:
         Returns:
             The value associated with the key, or None if the key is not found.
         """
-
+        index = self.hash(key)
+        while self.table[index] is not None:
+            if self.table[index][0] == key:
+                return self.table[index][1]
+            index = (index + 1) % self.capacity
+            if index == self.hash(key):
+                break
+        return None
 
     def delete(self, key):
         """Delete a key-value pair from the hashtable.
@@ -67,7 +84,16 @@ class Hashtable:
         Returns:
             bool: True if the item was successfully deleted, False otherwise.
         """
-
+        index = self.hash(key)
+        while self.table[index] is not None:
+            if self.table[index][0] == key:
+                self.table[index] = None
+                self.size -= 1
+                return True
+            index = (index + 1) % self.capacity
+            if index == self.hash(key):
+                break
+        return False
 
     def print(self):
         """Print the contents of the hashtable in a readable format."""
@@ -104,9 +130,20 @@ class Graph:
             dest (str): The destination vertex.
         """
         # Add dest to src's adjacency list.
+        src_neighbors = self.graph.get(src)
+        if src_neighbors is None:
+            self.graph.insert(src, [dest])
+        else:
+            src_neighbors.append(dest)
+            self.graph.insert(src, src_neighbors)
 
-        
         # Add src to dest's adjacency list.
+        dest_neighbors = self.graph.get(dest)
+        if dest_neighbors is None:
+            self.graph.insert(dest, [src])
+        else:
+            dest_neighbors.append(src)
+            self.graph.insert(dest, dest_neighbors)
 
 
     def dfs_traversal(self, start_vertex, visited=None):
@@ -119,6 +156,18 @@ class Graph:
         Returns:
             set: A set of vertices that were visited during the DFS traversal.
         """
+        if visited is None:
+            visited = set()
+        visited.add(start_vertex)
+        print(start_vertex, end=' ')
+
+        neighbors = self.graph.get(start_vertex)
+        if neighbors is not None:
+            for neighbor in neighbors:
+                if neighbor not in visited:
+                    self.dfs_traversal(neighbor, visited)
+
+        return visited
 
 
 
